@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private Till — private merchant receipts, auditable books</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><h1>🧾 Private Till</h1>
+<p>Customers pay shielded USDT (AnomaPay on BNB Smart Chain). The public sees
+commitments, not your revenue. Your books still reconcile to <b>0.00</b> —
+and your accountant gets a scoped proof, not your customer list.</p>
+<p class="note">Prototype simulation — no real funds, AnomaPay SDK integration pending backend access.</p></header>
+
+<section><h2>1 · What the public sees</h2><pre id="public"></pre></section>
+<section><h2>2 · Merchant reconciliation (ProfitRecon rule)</h2><pre id="recon"></pre></section>
+<section><h2>3 · Auditor disclosure packet (December total only)</h2>
+<pre id="packet"></pre><p id="verify"></p></section>
+
+<script type="module">
+import { makeReceipt, publicView, reconcile, disclosurePacket, verifyPacket, SAMPLE, SAMPLE_LEDGER_TOTAL } from "./app.js";
+const receipts = SAMPLE.map(makeReceipt);
+document.getElementById("public").textContent = JSON.stringify(publicView(receipts), null, 2);
+document.getElementById("recon").textContent = JSON.stringify(reconcile(receipts, SAMPLE_LEDGER_TOTAL), null, 2);
+const packet = disclosurePacket(receipts, "2026-12");
+document.getElementById("packet").textContent = JSON.stringify(packet, null, 2);
+const v = verifyPacket(packet);
+document.getElementById("verify").textContent = v.ok
+  ? `✅ Auditor verified total ${v.verifiedTotal} USDT against public commitments — no customer data shared.`
+  : "❌ " + v.errors.join("; ");
+</script>
+</body></html>
